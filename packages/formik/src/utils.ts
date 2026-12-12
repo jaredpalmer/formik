@@ -158,19 +158,24 @@ export function setIn(obj: any, path: string, value: any): any {
 export function setNestedObjectValues<T>(
   object: any,
   value: any,
-  visited: any = new WeakMap(),
+  visited: any = new WeakSet(),
   response: any = {}
 ): T {
   for (let k of Object.keys(object)) {
     const val = object[k];
     if (isObject(val)) {
-      if (!visited.get(val)) {
-        visited.set(val, true);
+      // Only skip values that are ancestors of themselves, so cyclic
+      // structures terminate. The same object used by two sibling fields
+      // still needs a response entry for each field, so it is removed
+      // from the set once its subtree has been processed.
+      if (!visited.has(val)) {
+        visited.add(val);
         // In order to keep array values consistent for both dot path  and
         // bracket syntax, we need to check if this is an array so that
         // this will output  { friends: [true] } and not { friends: { "0": true } }
         response[k] = Array.isArray(val) ? [] : {};
         setNestedObjectValues(val, value, visited, response[k]);
+        visited.delete(val);
       }
     } else {
       response[k] = value;

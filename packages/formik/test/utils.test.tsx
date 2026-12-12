@@ -112,6 +112,36 @@ describe('utils', () => {
       };
       expect(setNestedObjectValues(obj, true)).toEqual(newObj);
     });
+
+    it('sets value for fields that share the same object', () => {
+      const address = { city: 'Lahore', zip: '54000' };
+      const obj = { billing: address, shipping: address };
+
+      expect(setNestedObjectValues(obj, true)).toEqual({
+        billing: { city: true, zip: true },
+        shipping: { city: true, zip: true },
+      });
+    });
+
+    it('sets value for array items that share the same object', () => {
+      const address = { city: 'Lahore' };
+      const obj = { addresses: [address, address] };
+
+      expect(setNestedObjectValues(obj, true)).toEqual({
+        addresses: [{ city: true }, { city: true }],
+      });
+    });
+
+    it('does not loop forever on cyclic objects', () => {
+      const obj: any = { name: 'thing' };
+      obj.self = obj;
+
+      expect(setNestedObjectValues(obj, true)).toEqual({
+        name: true,
+        self: { name: true },
+      });
+    });
+
     it('sets value of nested mixed array items', () => {
       const obj = {
         x: {

@@ -373,11 +373,9 @@ export function useFormik<Values extends FormikValues = FormikValues>({
           ? initialTouched.current
           : props.initialTouched || {};
       const status =
-        nextState && nextState.status
+        nextState && Object.prototype.hasOwnProperty.call(nextState, 'status')
           ? nextState.status
-          : initialStatus.current
-          ? initialStatus.current
-          : props.initialStatus;
+          : initialStatus.current;
       initialValues.current = values;
       initialErrors.current = errors;
       initialTouched.current = touched;
